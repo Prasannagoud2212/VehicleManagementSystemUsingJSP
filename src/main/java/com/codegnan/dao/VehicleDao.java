@@ -5,11 +5,11 @@ import com.codegnan.model.Vehicle;
 
 public interface VehicleDao {
 
+    void save(Vehicle vehicle);
+
     List<Vehicle> findAll();
 
     Vehicle findById(int vehicleId);
-
-    void save(Vehicle vehicle);
 
     void update(Vehicle vehicle);
 

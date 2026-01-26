@@ -5,11 +5,11 @@ import com.codegnan.model.Vehicle;
 
 public interface VehicleService {
 
+    void addVehicle(Vehicle vehicle);
+
     List<Vehicle> getAllVehicles();
 
     Vehicle getVehicle(int vehicleId);
-
-    void addVehicle(Vehicle vehicle);
 
     void updateVehicle(Vehicle vehicle);
 

@@ -5,6 +5,7 @@ import java.io.IOException;
 import com.codegnan.service.UserService;
 import com.codegnan.service.UserServiceImpl;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,25 +15,51 @@ import jakarta.servlet.http.HttpSession;
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
 
-    private UserService service = new UserServiceImpl();
+    private final UserService service = new UserServiceImpl();
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        // Show login page
+        req.getRequestDispatcher("login.jsp").forward(req, resp);
+    }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
 
-        String role = service.login(
-                req.getParameter("username"),
-                req.getParameter("password"));
+        String username = req.getParameter("username");
+        String password = req.getParameter("password");
+
+        // Basic validation
+        if (username == null || password == null ||
+            username.isEmpty() || password.isEmpty()) {
+            resp.sendRedirect("login.jsp?error=empty");
+            return;
+        }
+
+        // Authenticate user
+        String role = service.login(username, password);
 
         if (role != null) {
-            HttpSession session = req.getSession();
-            session.setAttribute("loggedIn", true);
-            session.setAttribute("role", role);
+            // Invalidate old session if exists
+            HttpSession oldSession = req.getSession(false);
+            if (oldSession != null) {
+                oldSession.invalidate();
+            }
 
-            // Redirect to vehicle list page
+            // Create new session
+            HttpSession session = req.getSession(true);
+            session.setAttribute("loggedIn", true);
+            session.setAttribute("username", username);
+            session.setAttribute("role", role.toUpperCase()); // ADMIN / USER
+
+            // Redirect to vehicle list
             resp.sendRedirect("vehicles");
         } else {
-            resp.sendRedirect("login.jsp?error=true");
+            // Invalid credentials
+            resp.sendRedirect("login.jsp?error=invalid");
         }
     }
 }

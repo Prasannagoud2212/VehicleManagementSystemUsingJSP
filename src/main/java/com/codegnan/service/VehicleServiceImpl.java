@@ -11,6 +11,11 @@ public class VehicleServiceImpl implements VehicleService {
     private VehicleDao dao = new VehicleDaoImpl();
 
     @Override
+    public void addVehicle(Vehicle vehicle) {
+        dao.save(vehicle);
+    }
+
+    @Override
     public List<Vehicle> getAllVehicles() {
         return dao.findAll();
     }
@@ -18,11 +23,6 @@ public class VehicleServiceImpl implements VehicleService {
     @Override
     public Vehicle getVehicle(int vehicleId) {
         return dao.findById(vehicleId);
-    }
-
-    @Override
-    public void addVehicle(Vehicle vehicle) {
-        dao.save(vehicle);
     }
 
     @Override

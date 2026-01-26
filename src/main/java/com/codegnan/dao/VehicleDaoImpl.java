@@ -1,8 +1,6 @@
 package com.codegnan.dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,6 +8,26 @@ import com.codegnan.factories.ConnectionFactory;
 import com.codegnan.model.Vehicle;
 
 public class VehicleDaoImpl implements VehicleDao {
+
+    @Override
+    public void save(Vehicle vehicle) {
+        String sql =
+            "INSERT INTO vehicle(vehicle_number, vehicle_type, model, owner_name, price) VALUES (?,?,?,?,?)";
+
+        try (Connection con = ConnectionFactory.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, vehicle.getVehicleNumber());
+            ps.setString(2, vehicle.getVehicleType());
+            ps.setString(3, vehicle.getModel());
+            ps.setString(4, vehicle.getOwnerName());
+            ps.setDouble(5, vehicle.getPrice());
+
+            ps.executeUpdate();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     @Override
     public List<Vehicle> findAll() {
@@ -39,7 +57,7 @@ public class VehicleDaoImpl implements VehicleDao {
     @Override
     public Vehicle findById(int vehicleId) {
         String sql = "SELECT * FROM vehicle WHERE vehicle_id=?";
-        Vehicle vehicle = null;
+        Vehicle v = null;
 
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -48,7 +66,7 @@ public class VehicleDaoImpl implements VehicleDao {
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                vehicle = new Vehicle(
+                v = new Vehicle(
                         rs.getInt("vehicle_id"),
                         rs.getString("vehicle_number"),
                         rs.getString("vehicle_type"),
@@ -60,31 +78,13 @@ public class VehicleDaoImpl implements VehicleDao {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return vehicle;
-    }
-
-    @Override
-    public void save(Vehicle vehicle) {
-        String sql = "INSERT INTO vehicle(vehicle_number, vehicle_type, model, owner_name, price) VALUES(?,?,?,?,?)";
-
-        try (Connection con = ConnectionFactory.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setString(1, vehicle.getVehicleNumber());
-            ps.setString(2, vehicle.getVehicleType());
-            ps.setString(3, vehicle.getModel());
-            ps.setString(4, vehicle.getOwnerName());
-            ps.setDouble(5, vehicle.getPrice());
-
-            ps.executeUpdate();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        return v;
     }
 
     @Override
     public void update(Vehicle vehicle) {
-        String sql = "UPDATE vehicle SET vehicle_number=?, vehicle_type=?, model=?, owner_name=?, price=? WHERE vehicle_id=?";
+        String sql =
+            "UPDATE vehicle SET vehicle_number=?, vehicle_type=?, model=?, owner_name=?, price=? WHERE vehicle_id=?";
 
         try (Connection con = ConnectionFactory.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
